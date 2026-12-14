@@ -26,10 +26,11 @@ jobs:
         install_components: "gke-gcloud-auth-plugin"
 
     - name: Deploy to GKE
+      env:
+        CLOUDSDK_CONTAINER_USE_APPLICATION_DEFAULT_CREDENTIALS: true
       run: |
         gcloud container clusters get-credentials $GKE_CLUSTER --zone $GKE_ZONE
         kubectl apply -f k8s/app-config.yml
         kubectl apply -f k8s/frontend-deployment-pvc.yml
         kubectl apply -f k8s/frontend-service.yml
-        kubectl wait --for=condition=Available deployment/frontend-td-app --timeout=300s
         kubectl cp index.html $(kubectl get pods -l app=frontend-td-app -o jsonpath="{.items[0].metadata.name}"):/usr/share/nginx/html/index.html
